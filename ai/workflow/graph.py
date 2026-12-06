@@ -1,4 +1,6 @@
-from pprint import pprint
+import os
+import random
+import json
 import sys
 
 from langgraph.graph import StateGraph, START, END
@@ -40,12 +42,11 @@ result  = app.invoke({
     "pdf_path": sys.argv[1],
 })
 
-pprint(
-    {k: v for k, v in result.items() if k != "paper_text"},
-    indent=2,
-    width=100,
-    sort_dicts=False
-)
 
+file = f"logs/result-{random.randint(1000, 9999)}.log"
+os.makedirs("logs", exist_ok=True)
+with open(file, "w", encoding="utf-8") as f:
+    res = {k: v for k, v in result.items() if k != "paper_text"}
+    json.dump(res, f, indent=4, ensure_ascii=False, default=str)
 
 print("\n\nWorkflow completed successfully.")
