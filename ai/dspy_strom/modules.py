@@ -1,0 +1,46 @@
+import dspy
+
+from dspy_strom.config import lm
+from dspy_strom.signatures import (
+    AnalyzePaper,
+    GenerateResearchQuestions,
+    ResearchQuestion
+)
+
+
+class PaperAnalyzer(dspy.Module):
+
+    def __init__(self):
+        super().__init__()
+        self.analyzer = dspy.ChainOfThought(AnalyzePaper)
+
+    def forward(self, paper_text: str):
+        return self.analyzer(paper_text=paper_text)
+
+
+class ResearchQuestionGenerator(dspy.Module):
+
+    def __init__(self):
+        super().__init__()
+        self.generator = dspy.ChainOfThought(
+            GenerateResearchQuestions
+        )
+
+    def forward(self, paper_metadata: dict, perspectives: list):
+        return self.generator(
+            paper_metadata=paper_metadata,
+            perspectives=perspectives
+        )
+
+
+class ResearchAnalyzer(dspy.Module):
+
+    def __init__(self):
+        super().__init__()
+        self.analyzer = dspy.ChainOfThought(ResearchQuestion)
+
+    def forward(self, paper_pages: list, question: str):
+        return self.analyzer(
+            paper_pages=paper_pages,
+            question=question
+        )

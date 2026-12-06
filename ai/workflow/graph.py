@@ -40,7 +40,12 @@ result  = app.invoke({
     "pdf_path": sys.argv[1],
 })
 
-pprint(result, indent=2, width=100, sort_dicts=False)
+pprint(
+    {k: v for k, v in result.items() if k != "paper_text"},
+    indent=2,
+    width=100,
+    sort_dicts=False
+)
 
 
 print("\n\nWorkflow completed successfully.")

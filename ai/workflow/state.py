@@ -1,4 +1,4 @@
-from typing import TypedDict, Annotated
+from typing import TypedDict, Annotated, Literal
 import operator
 
 
@@ -15,12 +15,17 @@ class Question(TypedDict):
     question: str
 
 
+class PaperPrespective(TypedDict):
+    perspective: str
+    category: Literal["methodology", "application", "theory", "other"]
+
+
 class PaperPipelineState(TypedDict):
     pdf_path: str
     paper_text: str
 
     paper_metadata: dict
-    paper_perspectives: list
+    paper_perspectives: list[PaperPrespective]
 
     research_questions: list[Question]
     visited_questions: Annotated[list[str], operator.add]

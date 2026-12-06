@@ -1,7 +1,9 @@
 
 from workflow.state import PaperPipelineState
 from utils.pdf_text_extractor import extract_text
+from dspy_strom.modules import PaperAnalyzer
 
+dspy_analyze_paper = PaperAnalyzer()
 
 def extract_pdf_text(state: PaperPipelineState) -> dict:
     """Extracts text from a PDF file."""
@@ -12,9 +14,12 @@ def extract_pdf_text(state: PaperPipelineState) -> dict:
 
 def analyze_paper(state: PaperPipelineState) -> dict:
     """Extracts paper metadata and perspectives."""
+    result = dspy_analyze_paper(
+        paper_text=state["paper_text"]
+    )
     return {
-        "paper_metadata": {},
-        "paper_perspectives": []
+        "paper_metadata": result.paper_metadata,
+        "paper_perspectives": result.perspectives
     }
 
 

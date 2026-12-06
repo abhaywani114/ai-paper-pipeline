@@ -5,6 +5,8 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "dotenv>=0.9.9",
+    "dspy>=3.5.0",
     "langgraph>=1.2.25",
     "pymupdf>=2.2",
 ]
