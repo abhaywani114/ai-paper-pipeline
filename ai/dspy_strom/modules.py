@@ -5,7 +5,8 @@ from dspy_strom.signatures import (
     AnalyzePaper,
     GenerateResearchQuestions,
     ResearchQuestion,
-    CompileArticleOutline
+    CompileArticleOutline,
+    WriteArticle
 )
 
 
@@ -62,5 +63,22 @@ class ArticleOutlineCompiler(dspy.Module):
         return self.compiler(
             paper_metadata=paper_metadata,
             paper_perspectives=paper_perspectives,
+            research_findings=research_findings
+        )
+
+class ArticleWriter(dspy.Module):
+    def __init__(self):
+        super().__init__()
+        self.writer = dspy.Predict(WriteArticle)
+
+    def forward(
+        self,
+        paper_metadata,
+        article_outline,
+        research_findings
+    ):
+        return self.writer(
+            paper_metadata=paper_metadata,
+            article_outline=article_outline,
             research_findings=research_findings
         )

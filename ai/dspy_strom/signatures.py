@@ -86,3 +86,29 @@ class CompileArticleOutline(dspy.Signature):
         Distinguish paper contributions from new interpretations.
         """
     )
+
+class WriteArticle(dspy.Signature):
+    """Write a detailed, technically accurate article based on the research."""
+
+    paper_metadata: dict = dspy.InputField()
+    article_outline: dict = dspy.InputField()
+    research_findings: list[dict] = dspy.InputField()
+
+    article: str = dspy.OutputField(
+        desc="""
+        Write a complete, well-structured technical article in Markdown.
+
+        Requirements:
+        - Follow the supplied article outline.
+        - Explain technical concepts in sufficient detail.
+        - Use research findings and supporting evidence.
+        - Preserve technical accuracy.
+        - Include page references for claims where evidence provides them.
+        - Distinguish the paper's contributions from interpretations.
+        - Avoid unsupported claims.
+        - Avoid repetitive explanations.
+        - Use practical examples and analogies where helpful.
+        - Write for the specified target audience.
+        - Include an introduction, detailed sections and conclusion.
+        """
+    )

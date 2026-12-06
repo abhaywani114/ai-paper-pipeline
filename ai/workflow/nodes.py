@@ -1,13 +1,14 @@
 
 from workflow.state import PaperPipelineState
 from utils.pdf_text_extractor import extract_text
-from dspy_strom.modules import ArticleOutlineCompiler, PaperAnalyzer, ResearchAnalyzer, ResearchQuestionGenerator
+from dspy_strom.modules import ArticleOutlineCompiler, ArticleWriter, PaperAnalyzer, ResearchAnalyzer, ResearchQuestionGenerator
 import uuid
 
 dspy_analyze_paper = PaperAnalyzer()
 dspy_generate_questions = ResearchQuestionGenerator()
 dspy_research_and_analyze = ResearchAnalyzer()
 dspy_compile_article_outline = ArticleOutlineCompiler()
+dspy_article_writer = ArticleWriter()
 
 def extract_pdf_text(state: PaperPipelineState) -> dict:
     """Extracts text from a PDF file."""
@@ -89,8 +90,13 @@ def compile_article_outline(state: PaperPipelineState) -> dict:
 
 def write_article(state: PaperPipelineState) -> dict:
     """Writes an article based on the outline."""
+    result = dspy_article_writer(
+        paper_metadata=state["paper_metadata"],
+        article_outline=state["article_outline"],
+        research_findings=state["research_findings"]
+    )
     return {
-        "article": "Draft article based on outline"
+        "article": result.article
     }
 
 
