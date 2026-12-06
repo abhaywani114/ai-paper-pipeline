@@ -4,8 +4,8 @@ import os
 
 load_dotenv()
 lm = dspy.LM(
-    "openai/gpt-4.1-mini",
-    api_key=os.getenv("OPENAI_API_KEY")
+   os.getenv("AI_MODEL"),
+   api_key=os.getenv("OPENAI_API_KEY")
 )
 
 dspy.configure(lm=lm)
