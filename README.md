@@ -53,7 +53,38 @@ UPLOAD_DIR=./storage/uploads
 CORS_ORIGINS=http://localhost:3000
 ```
 
-## Start the backend
+## Run with Docker Compose
+
+The repository includes a single Compose stack for the frontend and backend:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Set `OPENAI_API_KEY` in `.env`, or export it before startup:
+
+```bash
+export OPENAI_API_KEY=your-api-key
+export AI_MODEL=openai/gpt-4.1-mini
+docker compose up --build
+```
+
+Open:
+
+- Frontend: <http://localhost:3000>
+- Backend API: <http://localhost:8000>
+- Swagger: <http://localhost:8000/docs>
+
+Named volumes persist the SQLite database and uploaded PDFs.
+
+To stop the stack:
+
+```bash
+docker compose down
+```
+
+## Start the backend locally
 
 ```bash
 cd backend
