@@ -1,0 +1,26 @@
+[project]
+name = "paperpipeline-backend"
+version = "0.1.0"
+description = "Backend for PaperPipeline"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "python-multipart>=0.0.18",
+    "python-dotenv>=1.0.1",
+    "dspy>=3.5.0",
+    "langgraph>=1.2.25",
+    "pymupdf>=1.25.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0",
+]
+
+[tool.uv]
+package = false
