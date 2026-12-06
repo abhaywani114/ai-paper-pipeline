@@ -4,6 +4,7 @@ from dspy_strom.config import lm
 from dspy_strom.signatures import (
     AnalyzePaper,
     GenerateResearchQuestions,
+    HumanizeArticle,
     ResearchQuestion,
     CompileArticleOutline,
     VerifyArticle,
@@ -93,4 +94,17 @@ class ArticleVerifier(dspy.Module):
         return self.verifier(
             article=article,
             research_findings=research_findings
+        )
+
+class ArticleHumanizer(dspy.Module):
+    def __init__(self):
+        super().__init__()
+
+        self.humanizer = dspy.Predict(
+            HumanizeArticle
+        )
+
+    def forward(self, article: str):
+        return self.humanizer(
+            article=article
         )

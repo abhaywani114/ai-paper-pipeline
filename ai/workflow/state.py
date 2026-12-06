@@ -25,6 +25,12 @@ class VerificationResult(TypedDict):
     suggestions: list[str]
     retries: int
 
+class FinalArticle(TypedDict):
+    markdown: str
+    title: str
+    description: str
+    keywords: list[str]
+
 class PaperPipelineState(TypedDict):
     pdf_path: str
     paper_text: str
@@ -42,4 +48,4 @@ class PaperPipelineState(TypedDict):
 
     verification_result: VerificationResult
 
-    final_article: str
+    final_article: FinalArticle

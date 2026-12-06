@@ -1,7 +1,7 @@
 
 from workflow.state import PaperPipelineState
 from utils.pdf_text_extractor import extract_text
-from dspy_strom.modules import ArticleOutlineCompiler, ArticleVerifier, ArticleWriter, PaperAnalyzer, ResearchAnalyzer, ResearchQuestionGenerator
+from dspy_strom.modules import ArticleHumanizer, ArticleOutlineCompiler, ArticleVerifier, ArticleWriter, PaperAnalyzer, ResearchAnalyzer, ResearchQuestionGenerator
 import uuid
 
 dspy_analyze_paper = PaperAnalyzer()
@@ -10,6 +10,7 @@ dspy_research_and_analyze = ResearchAnalyzer()
 dspy_compile_article_outline = ArticleOutlineCompiler()
 dspy_article_writer = ArticleWriter()
 dspy_article_verifier = ArticleVerifier()
+dspy_article_humanizer = ArticleHumanizer()
 
 def extract_pdf_text(state: PaperPipelineState) -> dict:
     """Extracts text from a PDF file."""
@@ -20,7 +21,7 @@ def extract_pdf_text(state: PaperPipelineState) -> dict:
 
 def analyze_paper(state: PaperPipelineState) -> dict:
     """Extracts paper metadata and perspectives."""
-    result = dspy_analyze_paper(
+    result = dspy_analyze_paper(    
         paper_text=state["paper_text"]
     )
     return {
@@ -122,8 +123,16 @@ def verify_article(state: PaperPipelineState) -> dict:
 
 def humanize_article(state: PaperPipelineState) -> dict:
     """Simplifies and humanizes the article."""
+    result = dspy_article_humanizer(
+        article=state["article"]
+    )
     return {
-        "humanized_article": "Humanized version of the article"
+        "final_article": {
+            "markdown": result.humanized_article,
+            "title": result.article_title,
+            "description": result.article_description,
+            "keywords": result.article_keywords
+        }
     }
 
 def if_all_questions_visited(state: PaperPipelineState) -> str:
