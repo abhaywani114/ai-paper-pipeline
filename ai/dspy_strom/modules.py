@@ -6,6 +6,7 @@ from dspy_strom.signatures import (
     GenerateResearchQuestions,
     ResearchQuestion,
     CompileArticleOutline,
+    VerifyArticle,
     WriteArticle
 )
 
@@ -80,5 +81,16 @@ class ArticleWriter(dspy.Module):
         return self.writer(
             paper_metadata=paper_metadata,
             article_outline=article_outline,
+            research_findings=research_findings
+        )
+
+class ArticleVerifier(dspy.Module):
+    def __init__(self):
+        super().__init__()
+        self.verifier = dspy.Predict(VerifyArticle)
+
+    def forward(self, article, research_findings):
+        return self.verifier(
+            article=article,
             research_findings=research_findings
         )

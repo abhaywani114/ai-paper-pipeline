@@ -112,3 +112,27 @@ class WriteArticle(dspy.Signature):
         - Include an introduction, detailed sections and conclusion.
         """
     )
+
+class VerificationResult(TypedDict):
+    is_verified: bool
+    issues: list[str]
+    suggestions: list[str]
+    retries: int
+
+class VerifyArticle(dspy.Signature):
+    """Verify the technical article against the original research findings and evidence."""
+
+    article: str = dspy.InputField()
+    research_findings: list[dict] = dspy.InputField()
+
+    verification_result: VerificationResult = dspy.OutputField(
+        desc="""
+        Verify factual accuracy and evidence support.
+
+        - is_verified: True only if all important factual claims are supported.
+        - issues: List unsupported, inaccurate, or misleading claims.
+        - suggestions: Specific corrections for identified issues.
+        - retries: Always return 0. Retry count is managed by LangGraph.
+        Do not invent evidence or citations.
+        """
+    )

@@ -9,6 +9,7 @@ from workflow.nodes import (
     extract_pdf_text,
     analyze_paper,
     generate_research_questions,
+    if_article_verified,
     research_and_analyze,
     compile_article_outline,
     write_article,
@@ -25,16 +26,37 @@ graph.add_node("research_and_analyze", research_and_analyze)
 graph.add_node("compile_article_outline", compile_article_outline)
 graph.add_node("write_article", write_article)
 graph.add_node("verify_article", verify_article)
+graph.add_node("humanize_article", lambda state: {"final_article": state["article"]})
 
 
 graph.add_edge(START, "extract_pdf_text")
 graph.add_edge("extract_pdf_text", "analyze_paper")
 graph.add_edge("analyze_paper", "generate_research_questions")
+
 graph.add_edge("generate_research_questions", "research_and_analyze")
-graph.add_conditional_edges("research_and_analyze", if_all_questions_visited, {"Continue": "research_and_analyze", "Complete": "compile_article_outline"})
+
+graph.add_conditional_edges(
+    "research_and_analyze",
+    if_all_questions_visited,
+    {
+        "Continue": "research_and_analyze",
+        "Complete": "compile_article_outline"
+    }
+)
+
 graph.add_edge("compile_article_outline", "write_article")
 graph.add_edge("write_article", "verify_article")
-graph.add_edge("verify_article", END)
+
+graph.add_conditional_edges(
+    "verify_article",
+    if_article_verified,
+    {
+        "Continue": "write_article",
+        "Complete": "humanize_article"
+    }
+)
+
+graph.add_edge("humanize_article", END)
 
 app = graph.compile()
 

@@ -1,7 +1,7 @@
 
 from workflow.state import PaperPipelineState
 from utils.pdf_text_extractor import extract_text
-from dspy_strom.modules import ArticleOutlineCompiler, ArticleWriter, PaperAnalyzer, ResearchAnalyzer, ResearchQuestionGenerator
+from dspy_strom.modules import ArticleOutlineCompiler, ArticleVerifier, ArticleWriter, PaperAnalyzer, ResearchAnalyzer, ResearchQuestionGenerator
 import uuid
 
 dspy_analyze_paper = PaperAnalyzer()
@@ -9,6 +9,7 @@ dspy_generate_questions = ResearchQuestionGenerator()
 dspy_research_and_analyze = ResearchAnalyzer()
 dspy_compile_article_outline = ArticleOutlineCompiler()
 dspy_article_writer = ArticleWriter()
+dspy_article_verifier = ArticleVerifier()
 
 def extract_pdf_text(state: PaperPipelineState) -> dict:
     """Extracts text from a PDF file."""
@@ -99,13 +100,25 @@ def write_article(state: PaperPipelineState) -> dict:
         "article": result.article
     }
 
-
 def verify_article(state: PaperPipelineState) -> dict:
     """Verifies article accuracy and coherence."""
-    return {
-        "final_article": "Verified and finalized article"
-    }
 
+    result = dspy_article_verifier(
+        article=state["article"],
+        research_findings=state["research_findings"]
+    )
+
+    verification = result.verification_result
+
+    previous_retries = state.get("verification_result", {}).get("retries", 0)
+
+    verification["retries"] = previous_retries + (
+        0 if verification["is_verified"] else 1
+    )
+
+    return {
+        "verification_result": verification
+    }
 
 def humanize_article(state: PaperPipelineState) -> dict:
     """Simplifies and humanizes the article."""
@@ -116,3 +129,15 @@ def humanize_article(state: PaperPipelineState) -> dict:
 def if_all_questions_visited(state: PaperPipelineState) -> str:
     """Checks if all research questions have been visited."""
     return "Complete" if len(state["visited_questions"]) >= len(state["research_questions"]) else "Continue"
+
+def if_article_verified(state: PaperPipelineState) -> str:
+    """Checks if the article has been verified."""
+    verification = state["verification_result"]
+
+    if verification["is_verified"]:
+        return "Complete"
+
+    if verification["retries"] >= 3:
+        return "Complete"
+
+    return "Continue"

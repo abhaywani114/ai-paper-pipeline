@@ -19,6 +19,11 @@ class PaperPrespective(TypedDict):
     perspective: str
     category: Literal["methodology", "application", "theory", "other"]
 
+class VerificationResult(TypedDict):
+    is_verified: bool
+    issues: list[str]
+    suggestions: list[str]
+    retries: int
 
 class PaperPipelineState(TypedDict):
     pdf_path: str
@@ -34,4 +39,7 @@ class PaperPipelineState(TypedDict):
 
     article_outline: dict
     article: str
+
+    verification_result: VerificationResult
+
     final_article: str
