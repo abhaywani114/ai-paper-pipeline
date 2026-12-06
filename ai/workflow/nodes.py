@@ -1,11 +1,12 @@
 
 from workflow.state import PaperPipelineState
+from utils.pdf_text_extractor import extract_text
 
 
 def extract_pdf_text(state: PaperPipelineState) -> dict:
     """Extracts text from a PDF file."""
     return {
-        "paper_text": "Extracted text from PDF"
+        "paper_text": extract_text(state["pdf_path"])
     }
 
 
