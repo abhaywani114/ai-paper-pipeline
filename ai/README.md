@@ -312,6 +312,7 @@ Configure the required environment variables before execution:
 
 ```env
 OPENAI_API_KEY=your_api_key
+AI_MODEL="openai/gpt-4.1-mini"
 ```
 
 The completed workflow returns the final article and its metadata. The generated Markdown article can then be saved or passed to the backend layer for persistence and delivery.
