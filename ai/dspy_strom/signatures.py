@@ -21,6 +21,7 @@ class GenerateResearchQuestions(dspy.Signature):
 
     paper_metadata: dict = dspy.InputField()
     perspectives: list[dict] = dspy.InputField()
+    max_questions: int = dspy.InputField(default=3)
 
     questions: list[str] = dspy.OutputField()
 
@@ -31,6 +32,21 @@ class ResearchQuestion(dspy.Signature):
     paper_pages: list[dict] = dspy.InputField()
     question: str = dspy.InputField()
 
-    analysis: dict = dspy.OutputField()
-    findings: list[str] = dspy.OutputField()
-    evidence: list[dict] = dspy.OutputField()
+
+    analysis: dict = dspy.OutputField(
+        desc="Detailed reasoning and interpretation answering the research question."
+    )
+
+    findings: list[str] = dspy.OutputField(
+        desc="Specific factual findings supported by the paper."
+    )
+
+    evidence: list[dict] = dspy.OutputField(
+        desc="""
+        Supporting evidence for each finding. Each item must contain:
+        - finding: The finding being supported.
+        - page_number: Original PDF page number.
+        - source_text: Exact supporting text from the paper.
+        Do not fabricate evidence. Return an empty list if evidence is unavailable.
+        """
+    )

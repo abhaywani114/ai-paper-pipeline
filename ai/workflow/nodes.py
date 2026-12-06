@@ -1,9 +1,12 @@
 
 from workflow.state import PaperPipelineState
 from utils.pdf_text_extractor import extract_text
-from dspy_strom.modules import PaperAnalyzer
+from dspy_strom.modules import PaperAnalyzer, ResearchAnalyzer, ResearchQuestionGenerator
+import uuid
 
 dspy_analyze_paper = PaperAnalyzer()
+dspy_generate_questions = ResearchQuestionGenerator()
+dspy_research_and_analyze = ResearchAnalyzer()
 
 def extract_pdf_text(state: PaperPipelineState) -> dict:
     """Extracts text from a PDF file."""
@@ -25,25 +28,47 @@ def analyze_paper(state: PaperPipelineState) -> dict:
 
 def generate_research_questions(state: PaperPipelineState) -> dict:
     """Generates research questions."""
+    result = dspy_generate_questions(
+        paper_metadata=state["paper_metadata"],
+        perspectives=state["paper_perspectives"]
+    )
     return {
-        "research_questions": []
+        "research_questions": [
+            {
+                "id": uuid.uuid4(),
+                "question": question
+            }
+            for question in result.questions
+        ]
     }
 
 
 def research_and_analyze(state: PaperPipelineState) -> dict:
     """Researches and analyzes the next unvisited question."""
+    question_to_visit = next((
+        (q for q in state["research_questions"] if q["id"] not in state["visited_questions"])), None)
+    if not question_to_visit:
+        return {
+            "research_findings": [],
+            "visited_questions": state["visited_questions"]
+        }
+
+    result = dspy_research_and_analyze(
+        paper_pages=state["paper_text"],
+        question=question_to_visit["question"]
+    )
 
     return {
         "research_findings": [
             {
-                "id": "question-id",
-                "question": "Sample research question",
-                "analysis": {},
-                "findings": [],
-                "evidence": []
+                "id": uuid.uuid4(),
+                "question": question_to_visit["question"],
+                "analysis": result.analysis,
+                "findings": result.findings,
+                "evidence": result.evidence
             }
         ],
-        "visited_questions": ["question-id"]
+        "visited_questions": [question_to_visit["id"]]
     }
 
 
