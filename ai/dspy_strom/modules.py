@@ -4,7 +4,8 @@ from dspy_strom.config import lm
 from dspy_strom.signatures import (
     AnalyzePaper,
     GenerateResearchQuestions,
-    ResearchQuestion
+    ResearchQuestion,
+    CompileArticleOutline
 )
 
 
@@ -43,4 +44,23 @@ class ResearchAnalyzer(dspy.Module):
         return self.analyzer(
             paper_pages=paper_pages,
             question=question
+        )
+
+class ArticleOutlineCompiler(dspy.Module):
+    def __init__(self):
+        super().__init__()
+        self.compiler = dspy.ChainOfThought(
+            CompileArticleOutline  
+        )
+
+    def forward(
+        self,
+        paper_metadata,
+        paper_perspectives,
+        research_findings
+    ):
+        return self.compiler(
+            paper_metadata=paper_metadata,
+            paper_perspectives=paper_perspectives,
+            research_findings=research_findings
         )

@@ -1,3 +1,5 @@
+from typing import TypedDict
+
 import dspy
 
 
@@ -48,5 +50,39 @@ class ResearchQuestion(dspy.Signature):
         - page_number: Original PDF page number.
         - source_text: Exact supporting text from the paper.
         Do not fabricate evidence. Return an empty list if evidence is unavailable.
+        """
+    )
+
+
+class ArticleSection(TypedDict):
+    title: str
+    purpose: str
+    key_points: list[str]
+    related_questions: list[str]
+
+class ArticleOutline(TypedDict):
+    title: str
+    subtitle: str
+    target_audience: str
+    introduction: str
+    sections: list[ArticleSection]
+    conclusion: str
+
+class CompileArticleOutline(dspy.Signature):
+    """
+        Compile research findings into a coherent technical article outline.
+    """
+
+    paper_metadata: dict = dspy.InputField()
+    paper_perspectives: list[dict] = dspy.InputField()
+    research_findings: list[dict] = dspy.InputField()
+
+    article_outline: ArticleOutline = dspy.OutputField(
+        desc="""
+        Create a structured technical article outline.
+        Organize sections logically.
+        Avoid repeating findings.
+        Preserve evidence references.
+        Distinguish paper contributions from new interpretations.
         """
     )
