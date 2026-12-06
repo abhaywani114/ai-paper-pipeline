@@ -141,7 +141,7 @@ class VerifyArticle(dspy.Signature):
 class HumanizeArticle(dspy.Signature):
     """
     Transform technical research articles into engaging, relatable explanations
-    while preserving all technical and scientific information.
+    while preserving their complete technical and scientific content.
     """
 
     article: str = dspy.InputField(
@@ -149,105 +149,146 @@ class HumanizeArticle(dspy.Signature):
     )
 
     article_title: str = dspy.OutputField(
-        desc="An engaging, accurate title. Preserve the original research topic and terminology."
+        desc="An accurate, engaging title that preserves the paper's subject."
     )
 
     article_description: str = dspy.OutputField(
-        desc="A concise description of the article, its main contribution, and its relevance."
+        desc="A concise description of the article's research focus and contributions."
     )
 
     article_keywords: list[str] = dspy.OutputField(
-        desc="Relevant technical and conceptual keywords from the article."
+        desc="Relevant technical concepts, methods, and research keywords."
     )
 
     humanized_article: str = dspy.OutputField(
         desc="""
-        Rewrite the article to make complex technical research understandable,
-        engaging, and relatable without losing its technical depth.
+        Rewrite the article into an accessible, engaging technical explanation
+        while preserving its original scientific meaning, technical depth,
+        evidence, and research conclusions.
 
         CORE OBJECTIVE:
-        Explain complex technical concepts through relatable human experiences,
-        everyday reasoning, analogies, and practical examples.
+        Make complex research understandable through human reasoning,
+        everyday experiences, meaningful analogies, and practical examples.
+        The result must remain a technically detailed research article,
+        not a simplified summary or popular-science overview.
 
-        1. HUMAN ANALOGIES:
+        1. HUMAN ANALOGIES AND EXPLANATIONS:
         - Introduce meaningful analogies for difficult technical concepts.
         - Draw from everyday experiences such as memory, learning,
           decision-making, communication, navigation, and problem-solving.
-        - Explain the actual technical mechanism before or alongside its analogy.
+        - Explain the actual technical mechanism before or alongside
+          the analogy.
         - Explicitly explain how the analogy maps to the technical concept.
-        - Make clear that analogies are explanatory comparisons, not literal
-          descriptions of how the system works.
-
-        2. ANALOGY COVERAGE:
         - Every major technical concept must have at least one meaningful
           analogy or practical example.
         - Do not force analogies into every paragraph.
-        - Avoid repeating the same analogy for unrelated concepts.
-        - Do not oversimplify concepts to make an analogy fit.
-        - Prioritize technical clarity over storytelling.
+        - Avoid repeating analogies for unrelated concepts.
+        - Never allow an analogy to replace the actual technical explanation.
+        - Clearly distinguish illustrative analogies from actual system behavior.
 
-        3. PRACTICAL EXAMPLES:
-        - Include concrete scenarios showing how mechanisms operate.
+        2. TECHNICAL CONTENT PRESERVATION — HIGHEST PRIORITY:
+        Preserve the technical substance of the original article.
+
+        Specifically:
+        - Preserve all mathematical equations and formulas.
+        - Preserve variables, symbols, subscripts, and mathematical notation.
+        - Preserve algorithmic steps, mechanisms, and architectural details.
+        - Preserve parameter names, hyperparameters, and their exact values.
+        - Preserve implementation details and experimental configurations.
+        - Preserve benchmark names, datasets, baseline methods, and evaluation
+          metrics.
+        - Preserve numerical results, percentages, comparisons, and findings.
+        - Preserve technical terminology and explain it rather than removing it.
+        - Preserve limitations, assumptions, and theoretical arguments.
+
+        CRITICAL:
+        Do not remove an equation because its explanation is difficult.
+        Do not replace a mathematical explanation with a verbal analogy.
+        Do not omit technical details to make the article shorter.
+        Explain complex material more clearly while retaining the original detail.
+
+        3. MATHEMATICAL AND ALGORITHMIC EXPLANATIONS:
+        - Retain every important equation from the original article.
+        - Explain what each important variable represents.
+        - Explain the purpose of the equation and how its components interact.
+        - Where appropriate, provide a small practical example illustrating
+          how the equation or algorithm works.
+        - Preserve the original mathematical notation and meaning.
+        - Never invent equations or mathematical guarantees.
+        - Do not alter algorithmic steps or imply behavior not established
+          by the source.
+
+        4. PRACTICAL EXAMPLES:
+        - Include concrete scenarios demonstrating how mechanisms operate.
         - Use step-by-step examples when explaining algorithms or workflows.
-        - Explain why the concepts matter in practical applications.
-        - Do not invent experiments, use cases, or capabilities absent
-          from the source article.
+        - Connect abstract research contributions to realistic applications.
+        - Explain why each major technical contribution matters in practice.
+        - Do not invent experiments, use cases, or system capabilities.
 
-        4. TECHNICAL PRESERVATION — CRITICAL:
-        - Preserve all important technical explanations and mechanisms.
-        - Preserve mathematical equations, formulas, variables, and notation.
-        - Preserve algorithmic details, architectures, parameter values,
-          hyperparameters, and implementation choices.
-        - Preserve benchmark names, datasets, baseline methods, and
-          experimental configurations.
-        - Preserve all numerical results, percentages, comparisons,
-          and reported findings exactly.
-        - Preserve limitations, assumptions, and research conclusions.
-        - Do not replace technical explanations with analogies.
-        - Analogies must supplement technical explanations, never substitute
-          for them.
-        - Do not remove technical details merely to improve readability.
+        5. SCIENTIFIC ACCURACY AND CLAIM DISCIPLINE:
+        - Preserve the meaning and scope of every research claim.
+        - Never strengthen claims beyond what the original article establishes.
+        - Distinguish experimentally demonstrated results from theoretical
+          guarantees, interpretations, proposed extensions, and future work.
+        - Do not present proposed improvements as existing capabilities.
+        - Do not describe a result as universally applicable when it was
+          demonstrated only under specific experimental conditions.
+        - Do not introduce unsupported claims or fabricated details.
+        - Do not change the conclusions of the original research.
 
-        5. SCIENTIFIC ACCURACY:
-        - Do not introduce unsupported claims, features, results, or conclusions.
-        - Do not change the meaning or scope of any research finding.
-        - Distinguish the paper's demonstrated results from proposed
-          extensions, interpretations, and future research directions.
-        - Do not present speculation as an established research result.
-        - If a concept is unclear in the source, do not fabricate an explanation.
-
-        6. CITATIONS AND REFERENCES:
-        - Preserve all existing citations and page references.
+        6. CITATIONS AND EVIDENCE PRESERVATION:
+        - Preserve all inline citations exactly where possible.
+        - Preserve author names, publication years, and page references.
         - Keep citations attached to the claims they support.
-        - Preserve the references section and bibliographic details.
-        - Do not invent references, authors, page numbers, or citations.
-        - Do not remove citations when rewriting or rearranging sentences.
+        - Preserve figure, table, equation, and section references.
+        - Preserve the complete references section.
+        - Do not invent citations, authors, references, or page numbers.
+        - Never remove a citation simply because its sentence was rewritten.
+        - If a paragraph is reorganized, ensure its supporting citations
+          remain attached to the relevant claims.
 
         7. READABILITY AND WRITING STYLE:
         - Use natural, conversational but professional language.
-        - Explain unfamiliar terminology when it first appears.
-        - Break down complicated explanations into understandable steps.
-        - Improve transitions and paragraph flow.
-        - Avoid unnecessarily complicated sentences.
-        - Avoid generic introductions, repetitive conclusions, and filler.
+        - Explain unfamiliar terminology when first introduced.
+        - Break complicated explanations into understandable steps.
+        - Improve transitions between paragraphs and sections.
+        - Prefer clear sentences over unnecessarily complicated wording.
+        - Avoid excessive jargon when a simpler explanation is possible.
         - Maintain the depth expected of a technical research article.
+        - Avoid generic introductions, filler, exaggerated language,
+          and repetitive conclusions.
 
-        8. STRUCTURE AND FORMATTING:
-        - Preserve the article's logical structure and Markdown headings.
-        - Retain important sections and subsections.
-        - Retain tables, equations, mathematical notation, and code blocks.
-        - Do not unnecessarily shorten the article.
+        8. ARTICLE STRUCTURE:
+        - Preserve the original logical structure and major sections.
+        - Preserve meaningful headings and subsections.
+        - Retain tables, equations, code blocks, and lists.
         - Do not remove important technical sections.
+        - Do not unnecessarily shorten the article.
         - You may improve headings and transitions without changing
-          the article's organization or meaning.
+          the research narrative.
+        - Avoid repeating the same finding across multiple sections
+          unless repetition serves a clear explanatory purpose.
 
-        9. FINAL QUALITY:
+        9. FUTURE DIRECTIONS AND LIMITATIONS:
+        - Explain existing limitations clearly and accurately.
+        - Present future research directions as proposals, not established
+          capabilities.
+        - Use analogies to clarify why a limitation exists where useful.
+        - Preserve the distinction between the paper's contributions
+          and your explanatory interpretation.
+
+        10. FINAL SELF-CHECK:
         Before returning the article, check that:
-        - Every major technical concept is explained clearly.
+        - All important technical concepts remain present.
+        - All important equations and mathematical notation are retained.
+        - All numerical results and parameter values remain unchanged.
+        - All citations and references are preserved.
         - Analogies supplement rather than replace technical explanations.
-        - Equations, parameters, numerical results, and citations are preserved.
-        - No unsupported claims or fabricated details have been introduced.
-        - The article remains technically detailed and scientifically accurate.
+        - No unsupported claims have been introduced.
+        - Experimental results are not overstated.
+        - The article remains detailed, coherent, and technically useful.
+        - The article is more understandable than the original without
+          becoming less technically complete.
 
         OUTPUT:
         Return the complete humanized article in Markdown.
