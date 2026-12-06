@@ -1,0 +1,46 @@
+from pprint import pprint
+import sys
+
+from langgraph.graph import StateGraph, START, END
+from workflow.state import PaperPipelineState
+from workflow.nodes import (
+    extract_pdf_text,
+    analyze_paper,
+    generate_research_questions,
+    research_and_analyze,
+    compile_article_outline,
+    write_article,
+    verify_article,
+    if_all_questions_visited
+)
+
+graph = StateGraph(PaperPipelineState)
+
+graph.add_node("extract_pdf_text", extract_pdf_text)
+graph.add_node("analyze_paper", analyze_paper)
+graph.add_node("generate_research_questions", generate_research_questions)
+graph.add_node("research_and_analyze", research_and_analyze)
+graph.add_node("compile_article_outline", compile_article_outline)
+graph.add_node("write_article", write_article)
+graph.add_node("verify_article", verify_article)
+
+
+graph.add_edge(START, "extract_pdf_text")
+graph.add_edge("extract_pdf_text", "analyze_paper")
+graph.add_edge("analyze_paper", "generate_research_questions")
+graph.add_edge("generate_research_questions", "research_and_analyze")
+graph.add_conditional_edges("research_and_analyze", if_all_questions_visited, {"Continue": "research_and_analyze", "Complete": "compile_article_outline"})
+graph.add_edge("compile_article_outline", "write_article")
+graph.add_edge("write_article", "verify_article")
+graph.add_edge("verify_article", END)
+
+app = graph.compile()
+
+result  = app.invoke({
+    "pdf_path": sys.argv[1],
+})
+
+pprint(result, indent=2, width=100, sort_dicts=False)
+
+
+print("\n\nWorkflow completed successfully.")
